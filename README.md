@@ -1,1 +1,3 @@
-# yeonheum.github.io
+# YEONHEUM Photography
+
+https://yeonheum.github.io
