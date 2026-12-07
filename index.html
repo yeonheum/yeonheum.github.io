@@ -296,6 +296,12 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 @media(hover:hover){.mi:hover img.ld{transform:scale(1.02)}}
 .msx .soon{min-height:calc(100vh - 320px)}
 main.sw{opacity:0;transition-duration:.42s}
+main.nt{transition:none!important}
+main.ri{transform:translateX(100%)}
+main.ro{transform:translateX(100%);transition:transform .65s cubic-bezier(.7,0,.84,0)}
+.msn.an .mc{animation:mcIn 1.25s var(--e) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes mcIn{from{transform:translateX(90px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.msn.an .mc{animation:none}}
 .dock{position:fixed;left:50%;bottom:26px;z-index:6;display:flex;gap:2px;padding:5px;border-radius:999px;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;box-sizing:border-box;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 0 0 1px var(--ln),0 12px 34px rgba(0,0,0,.06);opacity:0;pointer-events:none;transform:translate(-50%,22px);transition:opacity .9s var(--e),transform 1.1s var(--e)}
 .dock::-webkit-scrollbar{display:none}
 .dock.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
@@ -358,7 +364,7 @@ function lay(force){const m=$('msn');if(!m)return;const W=m.clientWidth,n=W>=170
  const g=W>=980?28:W>=600?18:10,cw=(W-g*(n-1))/n,H=Array(n).fill(0),C=Array.from({length:n},()=>[]);
  MS.list.forEach((s,i)=>{let j=0;for(let k=1;k<n;k++)if(H[k]<H[j]-2)j=k;C[j].push(i);H[j]+=cw*s.h/s.w+g});
  m.style.setProperty('--g',g+'px');
- m.innerHTML=C.map(col=>`<div class="mc">${col.map(i=>{const s=MS.list[i];return `<button class="mi" data-i="${i}" style="aspect-ratio:${s.w}/${s.h}" aria-label="크게 보기"><img src="${s.t||s.src}"${s.t?` srcset="${s.t} ${s.tw||720}w, ${s.src} ${s.w}w" sizes="${Math.ceil(cw)}px"`:''} alt="" loading="lazy" decoding="async"></button>`}).join('')}</div>`).join('');
+ m.classList.toggle('an',!!force);m.innerHTML=C.map((col,ci)=>`<div class="mc" style="--i:${ci}">${col.map(i=>{const s=MS.list[i];return `<button class="mi" data-i="${i}" style="aspect-ratio:${s.w}/${s.h}" aria-label="크게 보기"><img src="${s.t||s.src}"${s.t?` srcset="${s.t} ${s.tw||720}w, ${s.src} ${s.w}w" sizes="${Math.ceil(cw)}px"`:''} alt="" loading="lazy" decoding="async"></button>`}).join('')}</div>`).join('');
  m.querySelectorAll('img').forEach(i=>{if(i.complete)i.classList.add('ld')});if(typeof LN!=='undefined'&&LN)LN.resize()}
 function dock(k){const d=$('dock');if(k==null){d.classList.remove('on');return}
  const it=[['all','All','#photos'],...CATS.map(c=>[c.slug,c.name,'#'+c.slug])],sig=it.map(x=>x[0]+'|'+x[1]).join();
@@ -510,7 +516,9 @@ function render(){const h=location.hash.slice(1)||'home';const c=CATS.find(x=>x.
  jumpY(0);startPin();watchRv();if(LN)LN.resize();
  if(sec){const el=$('s-'+sec);if(el){el.classList.add('in');requestAnimationFrame(()=>jumpY(el.offsetTop))}}}
 let first=true;
-function route(){if(first){first=false;render();return}const h=location.hash.slice(1)||'home';if(document.body.classList.contains('ph')&&isPh(h)){msSwap(h);return}if($('hero')&&(h==='about'||h==='price'||h==='notes'||h==='contact'||h==='home')){const el=h==='home'?null:$('s-'+h);toY(el?el.offsetTop:0,1.4);navCur(h);return}const a=$('app');a.classList.add('out');setTimeout(()=>{render();a.classList.remove('out')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:750)}
+function route(){if(first){first=false;render();return}const h=location.hash.slice(1)||'home';if(document.body.classList.contains('ph')&&isPh(h)){msSwap(h);return}if($('hero')&&(h==='about'||h==='price'||h==='notes'||h==='contact'||h==='home')){const el=h==='home'?null:$('s-'+h);toY(el?el.offsetTop:0,1.4);navCur(h);return}const a=$('app'),toP=isPh(h),fromP=document.body.classList.contains('ph');if(matchMedia('(prefers-reduced-motion: reduce)').matches){render();return}
+ /* Photos는 오른쪽에서 밀려 들어오고, 나갈 때는 오른쪽으로 빠짐. 다른 페이지는 기존처럼 페이드 */
+ a.classList.add(fromP?'ro':'out');setTimeout(()=>{render();a.classList.add('nt');a.classList.remove('ro');a.classList.toggle('ri',toP);a.classList.toggle('out',!toP);a.offsetWidth;a.classList.remove('nt','ri','out')},fromP?650:550)}
 /* 새로고침하면 항상 첫 화면(히어로)부터 */
 try{history.scrollRestoration='manual'}catch(_){}
 if(/^#(about|price|notes|contact|home)$/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);scrollTo(0,0);
